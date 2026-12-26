@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; form-action 'none'; base-uri 'none'">
+<title>FROST model | 90-day amputation risk after frostbite</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f7f8;color:#16364a;font:16px/1.5 system-ui,sans-serif}
+main{max-width:890px;margin:auto;padding:32px 20px}h1,h2,p{margin:0 0 10px}h1{font-size:clamp(26px,4vw,36px);line-height:1.2;letter-spacing:-.8px}h2{font-size:20px}
+header{margin-bottom:24px}small{display:block;font-size:12px;letter-spacing:1.5px;font-weight:750;color:#006763;margin-bottom:8px}
+section{background:white;border:1px solid #d9e4e6;padding:22px 26px;border-radius:14px;margin:16px auto}
+p,details{color:#40596a;font-size:16px}.sub{font-weight:600;color:#006967;font-size:20px}aside p{color:#d4eef2;margin:10px 0 0;font-size:14px}.row{display:grid;align-items:center;grid-template-columns:1fr minmax(300px,48%);gap:14px;padding:13px 0;border-bottom:1px solid #e4eced;font-weight:600}
+.row:last-child{border-bottom:0;padding-bottom:0}.choices{display:grid;grid-auto-flow:column;gap:6px;grid-auto-columns:1fr}.choices.month{grid-auto-flow:row;grid-template-columns:repeat(6,1fr);gap:5px}
+label{cursor:pointer;position:relative}.choices input{position:absolute;opacity:0;width:1px;height:1px;top:50%;left:50%}
+span.opt,button,input[type=number]{font:600 15px/1.2 system-ui;color:#1a4253;background:white;border:1px solid #acbfc8;border-radius:8px;min-height:44px;padding:10px 6px}
+span.opt{display:flex;align-items:center;justify-content:center;text-align:center}
+label:hover .opt{background:#eef7f7}.choices input:checked+.opt,button.primary{color:white;background:#006967;border-color:#006967}
+.choices input:focus-visible+.opt,button:focus-visible,input[type=number]:focus-visible{outline:3px solid #a65b08;outline-offset:2px}
+input[type=number]{width:100%;padding-left:14px}button{cursor:pointer;padding:12px 20px}button.primary:hover{background:#004f50}
+.actions{display:flex;gap:10px}aside{background:#15364c;padding:20px 24px;border-radius:14px;color:white;margin:18px 0}
+aside small{color:#9fe1d8}output{font-size:22px;display:block;font-weight:650}output.ready{font-size:34px}#band{color:#d4eef2}
+details{margin:18px 0}summary{cursor:pointer;color:#006967;font-weight:650}pre{font-size:13px;overflow:auto}footer{border-top:1px solid #cfdbdf;padding-top:14px}
+@media(max-width:680px){main{padding:20px 12px}section{padding:16px}.row{grid-template-columns:1fr;gap:8px}.choices.month{grid-template-columns:repeat(4,1fr)}}
+</style></head>
+<body><main>
+<header><small>RESEARCH USE ONLY &nbsp; / &nbsp; VERSION 1.0</small>
+<h1>FROST model</h1><p class="sub">90-day amputation risk after frostbite</p>
+<p>Estimate the probability of amputation on days 1–90 after presentation with extremity frostbite. The model was developed in 5,008 adults who did not undergo amputation on the day of presentation.</p></header>
+<form id="f" autocomplete="off">
+<section id="base"><h2>Presentation</h2>
+<div class="row"><label for="age">Age (years)</label><input type="number" id="age" name="age" required min="18" max="110" step="1" placeholder="18–110"></div>
+</section>
+<section id="hx"><h2>Medical history</h2>
+<p>For each item, select Yes if a qualifying record was present in the preceding 365 days and No if none was recorded. For prior amputation, include all available earlier records.</p>
+</section>
+<div class="actions"><button class="primary" type="submit">Calculate risk</button><button type="reset">Clear</button></div>
+<aside aria-live="polite"><small>ESTIMATED 90-DAY RISK</small><output id="res">Complete all fields</output><div id="band"></div><p>This version uses the Table 2 coefficients rounded to five decimal places. Estimates near a threshold may differ slightly from the full-precision model.</p></aside>
+</form>
+<details><summary>Model details and coefficients</summary>
+<p>The outcome was an amputation involving the same extremity region (upper or lower) as the frostbite injury. Age was estimated from year of birth. Winter includes December, January and February. The reference categories are female sex, isolated upper-extremity injury, presentation outside winter and absence of each binary characteristic.</p>
+<p>For each predictor, multiply its coded value by the corresponding coefficient. Add these products to the intercept to obtain z. The predicted probability is 1 / (1 + exp(−z)).</p><pre id="eq"></pre>
+</details>
+<footer><p><strong>For research use only.</strong> The model has undergone internal and geographic validation within one network. Independent validation is pending. Risk estimates do not establish eligibility for treatment, transfer or discharge.</p>
+<p>Calculations run locally in your browser. The calculator does not store or send your entries.</p></footer>
+<script>
+const B={"intercept":-3.95906,"necrosis":2.09274,"lower":1.01018,"both":0.96501,"age10":0.28156,"male":0.41403,"PAD":0.43314,"neuropathy":0.51218,"diabetes":-0.27182,"CKD":-0.08527,"tobacco":0.25296,"prior_op":0.65782,"prior_visit":-0.28725,"winter":0.2324};
+const $=id=>document.getElementById(id),f=$('f');
+function group(section,key,name,options=['Yes','No']){
+ const row=document.createElement('div'),title=document.createElement('div'),items=document.createElement('div');
+ row.className='row';title.textContent=name;title.id='title-'+key;
+ items.className='choices'+(key==='month'?' month':'');
+ items.setAttribute('role','radiogroup');items.setAttribute('aria-labelledby',title.id);
+ options.forEach((caption,i)=>{
+  const l=document.createElement('label'),a=document.createElement('input'),s=document.createElement('span');
+  a.type='radio';a.required=true;a.name=key;
+  a.value=String(caption==='Yes'?1:caption==='No'?0:key==='month'?i+1:i);
+  s.textContent=caption;s.className='opt';l.append(a,s);items.append(l);
+ });
+ row.append(title,items);$(section).append(row);
+}
+group('base','male','Sex',['Female','Male']);
+group('base','month','Month',['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec']);
+group('base','limb','Extremity involvement',['Upper only','Lower only','Both']);
+group('base','necrosis','Tissue Necrosis');
+const hx={PAD:'Peripheral arterial disease',neuropathy:'Polyneuropathy',diabetes:'Diabetes mellitus',CKD:'Chronic kidney disease',tobacco:'Tobacco use or dependence',prior_op:'Prior amputation',prior_visit:'Prior healthcare encounter'};
+for(const [key,title] of Object.entries(hx))group('hx',key,title);
+function probability(a){
+ const x={...a,intercept:1,age10:(a.age-45)/10,lower:+(a.limb===1),both:+(a.limb===2),winter:+[1,2,12].includes(a.month)};
+ const z=Object.keys(B).reduce((s,k)=>s+B[k]*x[k],0);
+ return 1/(1+Math.exp(-z))
+}
+const terms={intercept:'Intercept',necrosis:'Tissue Necrosis',lower:'Lower only',both:'Both',age10:'(Age − 45) / 10',male:'Male',...hx,winter:'Winter'};
+$('eq').textContent=Object.entries(B).map(([k,v])=>terms[k].padEnd(31)+v.toFixed(5)).join('\n');
+function clearResult(){$('res').className='';$('res').textContent='Complete all fields';$('band').textContent=''}
+f.oninput=f.onchange=f.onreset=clearResult;
+f.onsubmit=e=>{
+ e.preventDefault();if(!f.reportValidity())return;
+ const a=Object.fromEntries([...new FormData(f)].map(([k,v])=>[k,Number(v)]));
+ const p=probability(a);if(!Number.isFinite(p)){clearResult();return}
+ $('res').className='ready';$('res').textContent=(100*p).toFixed(3)+'%';
+ $('band').textContent='Exploratory range before display rounding · '+(p<.02?'Below 2%':p<.0275?'2% to below 2.75%':p<.10?'2.75% to below 10%':'10% or greater');
+};
+</script></main></body></html>
